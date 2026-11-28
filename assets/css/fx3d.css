@@ -1,0 +1,128 @@
+/* HireSwipe — 3D motion layer (loads after style.css). Reduced motion turns it all off at the bottom. */
+:root { --amb-edge: rgba(124, 58, 237, .32); --amb-face: linear-gradient(135deg, rgba(244, 63, 94, .1), rgba(124, 58, 237, .14)); --amb-line: rgba(124, 58, 237, .12); }
+:root[data-theme="dark"] { --amb-edge: rgba(196, 181, 253, .34); --amb-face: linear-gradient(135deg, rgba(168, 85, 247, .16), rgba(56, 189, 248, .1)); --amb-line: rgba(168, 85, 247, .16); }
+
+/* ---- Ambient depth scene (every page) ---- */
+.ambient { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; perspective: 900px; perspective-origin: 50% 38%; }
+.amb-grid {
+  position: absolute; left: -40%; right: -40%; bottom: -6%; height: 60%; transform-origin: 50% 100%;
+  transform: rotateX(72deg) translateY(calc(var(--sy, 0) * -.05px));
+  background: linear-gradient(var(--amb-line) 1px, transparent 1px) 0 0 / 64px 64px, linear-gradient(90deg, var(--amb-line) 1px, transparent 1px) 0 0 / 64px 64px;
+  -webkit-mask-image: linear-gradient(transparent, #000 70%); mask-image: linear-gradient(transparent, #000 70%);
+  animation: grid-flow 9s linear infinite;
+}
+@keyframes grid-flow { to { background-position: 0 64px, 64px 0; } }
+.amb-s {
+  position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; transform-style: preserve-3d;
+  transform: translate3d(calc(var(--bx, 0) * var(--d) * -70px), calc(var(--by, 0) * var(--d) * -70px + var(--sy, 0) * var(--d) * -.12px), calc(var(--z) * 1px));
+  animation: amb-float 9s ease-in-out infinite;
+}
+@keyframes amb-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -18px; } }
+.amb-o { position: absolute; left: 0; top: 0; transform-style: preserve-3d; animation: amb-spin var(--t, 26s) linear infinite; }
+@keyframes amb-spin { to { transform: rotateX(360deg) rotateY(360deg); } }
+@keyframes amb-tumble { from { transform: rotateX(62deg) rotateY(0); } to { transform: rotateX(62deg) rotateY(360deg); } }
+.amb-o i { position: absolute; left: calc(var(--h) * -1); top: calc(var(--h) * -1); width: calc(var(--h) * 2); height: calc(var(--h) * 2); border: 1.5px solid var(--amb-edge); background: var(--amb-face); border-radius: 6px; }
+.amb-o i:nth-child(1) { transform: translateZ(var(--h)); }
+.amb-o i:nth-child(2) { transform: rotateY(90deg) translateZ(var(--h)); }
+.amb-o i:nth-child(3) { transform: rotateY(180deg) translateZ(var(--h)); }
+.amb-o i:nth-child(4) { transform: rotateY(-90deg) translateZ(var(--h)); }
+.amb-o i:nth-child(5) { transform: rotateX(90deg) translateZ(var(--h)); }
+.amb-o i:nth-child(6) { transform: rotateX(-90deg) translateZ(var(--h)); }
+.amb-s.r .amb-o, .amb-s.o .amb-o { left: calc(var(--h) * -1); top: calc(var(--h) * -1); width: calc(var(--h) * 2); height: calc(var(--h) * 2); border-radius: 50%; }
+.amb-s.r .amb-o { border: 3px solid var(--amb-edge); animation-name: amb-tumble; }
+.amb-s.o .amb-o { background: radial-gradient(circle at 30% 28%, #fff, #c4b5fd 35%, var(--brand-2)); opacity: .45; animation: none; }
+.amb-s.r .amb-o i, .amb-s.o .amb-o i { display: none; }
+.s0 { --x: 6%;  --y: 24%; --d: 1;   --z: 60;  --h: 22px; --t: 28s; }
+.s1 { --x: 90%; --y: 18%; --d: .6;  --z: 20;  --h: 46px; --t: 20s; }
+.s2 { --x: 86%; --y: 62%; --d: 1.5; --z: 120; --h: 16px; --t: 18s; animation-delay: -3s; }
+.s3 { --x: 10%; --y: 72%; --d: 1.2; --z: 90;  --h: 30px; --t: 24s; animation-delay: -5s; }
+.s4 { --x: 72%; --y: 40%; --d: 1.8; --z: 150; --h: 12px; animation-delay: -2s; }
+.s5 { --x: 28%; --y: 10%; --d: .8;  --z: 40;  --h: 8px;  animation-delay: -6s; }
+.fx-lite .amb-s:nth-child(n+5) { display: none; }
+.fx-paused .amb-s, .fx-paused .amb-o, .fx-paused .amb-grid { animation-play-state: paused; }
+@media (max-width: 640px) { .s2, .s3, .s5 { display: none; } .amb-grid { height: 46%; } }
+
+/* ---- Page enter (one staggered 3D deal) and leave ---- */
+.fx-on main > * { animation: deal .8s var(--ease-out, cubic-bezier(.2, .8, .2, 1)) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+.fx-on main > .alert, .fx-on main > [hidden] { animation: none; }
+@keyframes deal {
+  from { opacity: 0; transform: perspective(1000px) translate3d(0, 40px, -120px) rotateX(22deg) scale(.96); }
+  to   { opacity: 1; transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0); }
+}
+.leaving main { animation: leave .22s ease-in forwards; }
+@keyframes leave { to { opacity: 0; transform: perspective(1000px) translate3d(0, -20px, -140px) rotateX(-10deg); } }
+
+/* ---- Tilt + glare on every card (JS adds .t3d / .tilting) ---- */
+.t3d { transform-style: preserve-3d; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:where(.t3d) { position: relative; }
+.t3d.tilting { transform: perspective(900px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); box-shadow: var(--shadow-lg); }
+:where(.t3d)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), var(--sheen), transparent 58%); }
+.t3d.tilting::after { opacity: 1; }
+.form-card h2, .insta-avatar { translate: 0 0 34px; }
+.insta-head { transform-style: preserve-3d; }
+.insta-avatar { display: inline-block; }
+.insta-avatar:hover { animation: tflip 1.1s var(--ease-out, ease-out); }
+.theme-toggle.flip { animation: tflip .6s var(--ease-out, ease-out); }
+@keyframes tflip { from { transform: perspective(300px) rotateY(0); } to { transform: perspective(300px) rotateY(360deg); } }
+@keyframes shake {
+  15% { transform: perspective(500px) translateX(-7px) rotateY(-12deg); }
+  45% { transform: perspective(500px) translateX(7px) rotateY(12deg); }
+  75% { transform: perspective(500px) translateX(-4px) rotateY(-6deg); }
+}
+.topbar { transition: box-shadow .3s; }
+.topbar.scrolled { box-shadow: 0 1px 0 var(--glass-hi) inset, 0 18px 36px -14px rgba(60, 30, 120, .55); }
+
+/* ---- Chat ---- */
+.chat-box { perspective: 900px; }
+.bubble { transition: transform .2s var(--ease-out, ease-out), box-shadow .2s; }
+.bubble:hover { transform: translateZ(14px) scale(1.02); box-shadow: 0 14px 22px -12px rgba(60, 30, 120, .5); }
+.bubble.mine { box-shadow: 0 10px 18px -10px rgba(124, 58, 237, .6); }
+
+/* ---- Hero: orbiting spheres + pointer-driven title depth ---- */
+.orbit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; transform: translateZ(20px) rotateX(72deg); }
+.orbit span {
+  position: absolute; width: 14px; height: 14px; margin: -7px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 28%, #fff, #a78bfa 40%, var(--brand-2)); box-shadow: 0 8px 12px -6px rgba(124, 58, 237, .7);
+  animation: orbit 7s linear infinite; animation-delay: calc(var(--k, 0) * -2.33s);
+}
+@keyframes orbit {
+  from { transform: rotateZ(0) translateX(150px) rotateZ(0) rotateX(-72deg); }
+  to   { transform: rotateZ(360deg) translateX(150px) rotateZ(-360deg) rotateX(-72deg); }
+}
+.hero h1 .grad {
+  filter: drop-shadow(calc(var(--bx, 0) * -3px) calc(var(--by, 0) * -3px + 2px) 0 rgba(91, 33, 182, .35)) drop-shadow(calc(var(--bx, 0) * -8px) calc(var(--by, 0) * -8px + 8px) 10px rgba(91, 33, 182, .22));
+}
+
+/* ---- Swipe deck: stack reacts to the drag, glare, deal-in, floor shadow ---- */
+.deck { --drag: 0; }
+.deck.is-dragging .swipe-card[data-depth="1"], .deck.is-dragging .swipe-card[data-depth="2"] { transition: none; }
+.swipe-card[data-depth="0"] { animation: none; }
+.swipe-card[data-depth="1"] { transform: translate3d(0, calc(18px - var(--drag, 0) * 18px), calc(-70px + var(--drag, 0) * 70px)) rotateX(calc(-4deg + var(--drag, 0) * 4deg)) scale(calc(.955 + var(--drag, 0) * .045)); }
+.swipe-card[data-depth="2"] { transform: translate3d(0, calc(36px - var(--drag, 0) * 18px), calc(-140px + var(--drag, 0) * 70px)) rotateX(calc(-8deg + var(--drag, 0) * 4deg)) scale(calc(.91 + var(--drag, 0) * .045)); }
+.deck::after { transform: scaleX(calc(1 - var(--drag, 0) * .25)); opacity: calc(1 - var(--drag, 0) * .4); }
+.swipe-card .card-img { transform: translateX(calc(var(--dx, 0) * -.05px)) scale(1.08); }
+.swipe-card:not(.dragging) .card-img { transition: transform .35s var(--ease-out, ease-out); }
+.stamp-like { transform: rotate(-14deg) scale(calc(.6 + var(--like, 0) * .5)); }
+.stamp-nope { transform: rotate(14deg) scale(calc(.6 + var(--nope, 0) * .5)); }
+.swipe-card[data-depth="0"]::before {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), var(--sheen), transparent 60%);
+}
+.swipe-card[data-depth="0"]:hover::before { opacity: .9; }
+.deck.deal .swipe-card { animation: deck-deal .7s var(--ease-out, ease-out) backwards; animation-delay: calc((2 - var(--k, 0)) * 90ms); }
+@keyframes deck-deal { from { opacity: 0; transform: translate3d(0, 120px, -300px) rotateX(40deg); } }
+
+/* ---- Match pop-up: 3D flip-in + particle burst ---- */
+.modal-box { transform-style: preserve-3d; }
+@keyframes flip-in { 0% { transform: rotateY(-100deg) rotateX(20deg) translateZ(-200px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.burst { position: absolute; left: 50%; top: 42%; width: 0; height: 0; pointer-events: none; transform-style: preserve-3d; }
+.burst i { position: absolute; font-style: normal; font-size: var(--s, 18px); opacity: 0; animation: burst 1.4s cubic-bezier(.1, .7, .3, 1) forwards; }
+@keyframes burst {
+  0%   { opacity: 1; transform: translate3d(0, 0, 0) rotateY(0) scale(.4); }
+  100% { opacity: 0; transform: translate3d(var(--x), var(--y), var(--z)) rotateY(var(--r)) rotateZ(var(--r2)) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient, .burst, .orbit { display: none; }
+  .fx-on main > *, .deck.deal .swipe-card, .leaving main { animation: none; }
+}

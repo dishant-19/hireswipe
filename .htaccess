@@ -1,0 +1,11 @@
+# Allow uploads up to 20 MB (keep in step with MAX_UPLOAD_MB in config.php)
+<IfModule mod_php.c>
+  php_value upload_max_filesize 20M
+  php_value post_max_size 24M
+  php_value max_execution_time 120
+</IfModule>
+<IfModule mod_php8.c>
+  php_value upload_max_filesize 20M
+  php_value post_max_size 24M
+  php_value max_execution_time 120
+</IfModule>
